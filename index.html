@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>みんなの日本語 — Flashcard Kanji N5 & N4</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            jp: ['"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            pastelBlue: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              200: '#bae0fd',
+              300: '#7cc4fa',
+              400: '#38a3f5',
+              500: '#1d7ed8',
+              600: '#1762b0',
+            },
+            pastelPink: {
+              50: '#fff1f5',
+              100: '#ffe4ec',
+              200: '#fecdd9',
+              300: '#fda4b8',
+              400: '#f97091',
+              500: '#e84871',
+              600: '#c92e57',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 48%, #fff1f5 100%);
+      min-height: 100vh;
+    }
+
+    /* 3D Flip Card Styles */
+    .perspective {
+      perspective: 1200px;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.75rem;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Subtle tap feedback */
+    .btn-press {
+      transition: transform 0.12s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .btn-press:active {
+      transform: scale(0.96);
+    }
+
+    /* Toast animation */
+    @keyframes slideUpFade {
+      0% { opacity: 0; transform: translate(-50%, 14px); }
+      15% { opacity: 1; transform: translate(-50%, 0); }
+      85% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -8px); }
+    }
+    .toast-anim {
+      animation: slideUpFade 2.2s ease forwards;
+    }
+  </style>
+</head>
+<body class="font-sans text-slate-700 antialiased flex flex-col items-center justify-center p-4 sm:p-6">
+
+  <!-- Container Utama -->
+  <div class="w-full max-w-md sm:max-w-lg mx-auto">
+
+    <!-- Main Card Wrapper -->
+    <div class="bg-white/90 backdrop-blur-md rounded-[2rem] shadow-[0_20px_60px_-15px_rgba(29,126,216,0.12),0_8px_24px_-12px_rgba(232,72,113,0.12)] border border-white p-5 sm:p-7">
+
+      <!-- Header: Judul Paling Atas -->
+      <header class="text-center mb-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pastelBlue-50 border border-pastelBlue-100 text-pastelBlue-600 text-[11px] font-semibold tracking-wider uppercase mb-2">
+          <span>JLPT N5 &amp; N4</span>
+          <span class="w-1 h-1 rounded-full bg-pastelBlue-300"></span>
+          <span>Flashcard Kanji</span>
+        </div>
+        <h1 class="font-jp text-2xl sm:text-3xl font-black tracking-wide text-slate-800">
+          みんなの日本語
+        </h1>
+      </header>
+
+      <!-- Filter Level & Info Progres -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <!-- Level Tabs -->
+        <div class="inline-flex bg-slate-100/90 p-1 rounded-2xl border border-slate-200/70" role="tablist" aria-label="Filter level JLPT">
+          <button id="filter-all" data-level="ALL" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-white text-pastelBlue-600 shadow-sm">
+            Semua
+          </button>
+          <button id="filter-n5" data-level="N5" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all text-slate-500 hover:text-slate-700">
+            N5
+          </button>
+          <button id="filter-n4" data-level="N4" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all text-slate-500 hover:text-slate-700">
+            N4
+          </button>
+        </div>
+
+        <!-- Shuffle & Reset Cooldown -->
+        <div class="flex items-center gap-1.5">
+          <button id="btn-order" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-pastelBlue-50 text-pastelBlue-600 border border-pastelBlue-100 hover:bg-pastelBlue-100" title="Ubah urutan kartu">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+            <span id="order-label">Acak</span>
+          </button>
+          <button id="btn-reset" class="btn-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-pastelPink-50 text-pastelPink-600 border border-pastelPink-100 hover:bg-pastelPink-100" title="Reset masa jeda (cooldown) 50 kanji">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Indikator Ringkas: Total, Langkah & Cooldown -->
+      <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+        <div class="bg-pastelBlue-50/70 border border-pastelBlue-100 rounded-2xl py-2 px-2">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-pastelBlue-500">Langkah</div>
+          <div id="stat-step" class="text-sm font-bold text-slate-800">0</div>
+        </div>
+        <div class="bg-pastelPink-50/70 border border-pastelPink-100 rounded-2xl py-2 px-2">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-pastelPink-500">Cooldown</div>
+          <div id="stat-cooldown" class="text-sm font-bold text-slate-800">0</div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200/70 rounded-2xl py-2 px-2">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Siap Tampil</div>
+          <div id="stat-ready" class="text-sm font-bold text-slate-800">0</div>
+        </div>
+      </div>
+
+      <!-- Area Flashcard 3D Flip -->
+      <div class="perspective w-full h-72 sm:h-80 mb-5 select-none">
+        <div id="flashcard" class="card-inner" tabindex="0" role="button" aria-label="Ketuk untuk membalik kartu kanji">
+
+          <!-- SISI DEPAN: Kanji Saja + Badge Level di Pojok Kanan Atas -->
+          <div class="card-face card-front bg-gradient-to-br from-white via-pastelBlue-50/60 to-pastelPink-50/50 border-2 border-pastelBlue-100 shadow-inner flex flex-col items-center justify-center p-6">
+            <!-- Badge Level N5/N4 -->
+            <span id="badge-front" class="absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-extrabold tracking-wide shadow-sm bg-pastelBlue-100 text-pastelBlue-600 border border-pastelBlue-200">
+              N5
+            </span>
+
+            <!-- Indikator Sisi -->
+            <span class="absolute top-4 left-4 text-[11px] font-semibold text-slate-400">
+              Depan • Kanji
+            </span>
+
+            <!-- Huruf Kanji Besar di Tengah -->
+            <div id="kanji-display" class="font-jp text-7xl sm:text-8xl font-bold text-slate-800 leading-none tracking-wide text-center">
+              日
+            </div>
+
+            <!-- Petunjuk Ketuk -->
+            <span class="absolute bottom-4 text-[11px] font-medium text-slate-400 flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-pastelBlue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 1l4 4-4 4"></path>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                <path d="M7 23l-4-4 4-4"></path>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+              </svg>
+              Ketuk kartu untuk melihat bacaan &amp; arti
+            </span>
+          </div>
+
+          <!-- SISI BELAKANG: Hiragana Besar di Tengah + Arti Bahasa Indonesia -->
+          <div class="card-face card-back bg-gradient-to-br from-pastelPink-50/80 via-white to-pastelBlue-50/70 border-2 border-pastelPink-200/80 shadow-inner flex flex-col items-center justify-center p-6 text-center">
+            <!-- Badge Level N5/N4 -->
+            <span id="badge-back" class="absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-extrabold tracking-wide shadow-sm bg-pastelBlue-100 text-pastelBlue-600 border border-pastelBlue-200">
+              N5
+            </span>
+
+            <!-- Indikator Sisi -->
+            <span class="absolute top-4 left-4 text-[11px] font-semibold text-pastelPink-500">
+              Belakang • Hiragana &amp; Arti
+            </span>
+
+            <!-- Kotak Hiragana (rata tengah, besar, jelas) -->
+            <div class="w-full bg-white rounded-2xl border border-pastelBlue-100 shadow-sm py-5 px-4 mb-4 flex items-center justify-center">
+              <div id="hiragana-display" class="font-jp text-3xl sm:text-4xl font-bold text-pastelBlue-600 tracking-wider leading-snug text-center">
+                にち / ひ
+              </div>
+            </div>
+
+            <!-- Kotak Arti Bahasa Indonesia -->
+            <div class="w-full bg-pastelPink-50/90 rounded-2xl border border-pastelPink-100 py-3.5 px-4">
+              <div class="text-[10px] font-bold uppercase tracking-widest text-pastelPink-500 mb-1">
+                Arti Bahasa Indonesia
+              </div>
+              <div id="meaning-display" class="text-base sm:text-lg font-bold text-slate-800 leading-snug">
+                hari / matahari
+              </div>
+            </div>
+
+            <!-- Petunjuk Ketuk Balik -->
+            <span class="absolute bottom-3.5 text-[11px] font-medium text-slate-400">
+              Ketuk kartu untuk kembali ke kanji
+            </span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Tombol Kontrol Bawah (1 Baris Sejajar: Previous - OK - Next) -->
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-3 items-center">
+        <!-- Kiri Bawah: Previous (Putih) -->
+        <button id="btn-prev" class="btn-press flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-200 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>Previous</span>
+        </button>
+
+        <!-- Tengah Bawah: OK (Hijau - Cooldown 50 Kanji) -->
+        <button id="btn-ok" class="btn-press flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white font-bold text-sm shadow-md shadow-emerald-200/70">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>OK</span>
+        </button>
+
+        <!-- Kanan Bawah: Next (Putih) -->
+        <button id="btn-next" class="btn-press flex items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-200 shadow-sm">
+          <span>Next</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Info Kecil Cooldown & Pintasan Keyboard -->
+      <div class="mt-4 text-center text-[11px] text-slate-400 leading-relaxed">
+        Tombol <span class="font-semibold text-pastelPink-500">OK</span> menyembunyikan kanji ini selama <span class="font-semibold text-slate-600">50 kanji</span> berikutnya.<br class="hidden sm:inline" />
+        Pintasan: <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-500 font-mono text-[10px]">Spasi</kbd> balik • <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-500 font-mono text-[10px]">←/→</kbd> pindah • <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-500 font-mono text-[10px]">Enter</kbd> OK
+      </div>
+
+    </div>
+
+    <!-- Footer Kecil -->
+    <footer class="text-center mt-4 text-xs text-slate-400">
+      Total Database: <span id="total-db-count" class="font-semibold text-slate-500">0</span> Kanji (N5 &amp; N4)
+    </footer>
+  </div>
+
+  <!-- Toast Notification (Pengganti alert) -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-800 text-white text-xs font-semibold shadow-xl whitespace-nowrap"></div>
+
+  <script>
+    /**
+     * Kumpulan Data Kanji JLPT N5 (~104 kanji) & N4 (~166 kanji)
+     * Format: { k: kanji, h: hiragana, m: arti bahasa Indonesia, l: 'N5' | 'N4' }
+     */
+    const KANJI_DATA = [
+      // ===================== JLPT N5 (104 Kanji) =====================
+      { k: "一", h: "いち", m: "satu", l: "N5" },
+      { k: "二", h: "に", m: "dua", l: "N5" },
+      { k: "三", h: "さん", m: "tiga", l: "N5" },
+      { k: "四", h: "し / よん", m: "empat", l: "N5" },
+      { k: "五", h: "ご", m: "lima", l: "N5" },
+      { k: "六", h: "ろく", m: "enam", l: "N5" },
+      { k: "七", h: "しち / なな", m: "tujuh", l: "N5" },
+      { k: "八", h: "はち", m: "delapan", l: "N5" },
+      { k: "九", h: "きゅう / く", m: "sembilan", l: "N5" },
+      { k: "十", h: "じゅう", m: "sepuluh", l: "N5" },
+      { k: "百", h: "ひゃく", m: "seratus", l: "N5" },
+      { k: "千", h: "せん", m: "seribu", l: "N5" },
+      { k: "万", h: "まん", m: "sepuluh ribu", l: "N5" },
+      { k: "円", h: "えん", m: "yen / lingkaran", l: "N5" },
+      { k: "日", h: "にち / ひ", m: "hari / matahari", l: "N5" },
+      { k: "月", h: "げつ / つき", m: "bulan", l: "N5" },
+      { k: "火", h: "か / ひ", m: "api", l: "N5" },
+      { k: "水", h: "すい / みず", m: "air", l: "N5" },
+      { k: "木", h: "もく / き", m: "pohon / kayu", l: "N5" },
+      { k: "金", h: "きん / かね", m: "emas / uang", l: "N5" },
+      { k: "土", h: "ど / つち", m: "tanah", l: "N5" },
+      { k: "年", h: "ねん / とし", m: "tahun", l: "N5" },
+      { k: "時", h: "じ / とき", m: "waktu / jam", l: "N5" },
+      { k: "分", h: "ふん / わかる", m: "menit / mengerti / bagian", l: "N5" },
+      { k: "半", h: "はん", m: "setengah", l: "N5" },
+      { k: "午", h: "ご", m: "tengah hari", l: "N5" },
+      { k: "前", h: "ぜん / まえ", m: "depan / sebelum", l: "N5" },
+      { k: "後", h: "ご / うしろ / あと", m: "belakang / sesudah", l: "N5" },
+      { k: "今", h: "こん / いま", m: "sekarang", l: "N5" },
+      { k: "先", h: "せん / さき", m: "terlebih dahulu / ujung / lalu", l: "N5" },
+      { k: "来", h: "らい / くる", m: "datang / berikutnya", l: "N5" },
+      { k: "毎", h: "まい", m: "setiap", l: "N5" },
+      { k: "週", h: "しゅう", m: "minggu (pekan)", l: "N5" },
+      { k: "何", h: "なに / なん", m: "apa", l: "N5" },
+      { k: "人", h: "じん / にん / ひと", m: "orang", l: "N5" },
+      { k: "男", h: "だん / おとこ", m: "laki-laki / pria", l: "N5" },
+      { k: "女", h: "じょ / おんな", m: "perempuan / wanita", l: "N5" },
+      { k: "子", h: "し / こ", m: "anak", l: "N5" },
+      { k: "母", h: "ぼ / はは", m: "ibu", l: "N5" },
+      { k: "父", h: "ふ / ちち", m: "ayah", l: "N5" },
+      { k: "友", h: "ゆう / とも", m: "teman", l: "N5" },
+      { k: "名", h: "めい / な", m: "nama", l: "N5" },
+      { k: "目", h: "もく / め", m: "mata", l: "N5" },
+      { k: "耳", h: "じ / みみ", m: "telinga", l: "N5" },
+      { k: "口", h: "こう / くち", m: "mulut / pintu masuk", l: "N5" },
+      { k: "手", h: "しゅ / て", m: "tangan", l: "N5" },
+      { k: "足", h: "そく / あし / たる", m: "kaki / cukup", l: "N5" },
+      { k: "見", h: "けん / みる", m: "melihat", l: "N5" },
+      { k: "聞", h: "ぶん / きく", m: "mendengar / bertanya", l: "N5" },
+      { k: "読", h: "どく / よむ", m: "membaca", l: "N5" },
+      { k: "書", h: "しょ / かく", m: "menulis", l: "N5" },
+      { k: "話", h: "わ / はなす", m: "berbicara / cerita", l: "N5" },
+      { k: "言", h: "げん / いう", m: "berkata", l: "N5" },
+      { k: "食", h: "しょく / たべる", m: "makan", l: "N5" },
+      { k: "飲", h: "いん / のむ", m: "minum", l: "N5" },
+      { k: "行", h: "こう / いく", m: "pergi", l: "N5" },
+      { k: "帰", h: "き / かえる", m: "pulang", l: "N5" },
+      { k: "入", h: "にゅう / はいる / いれる", m: "masuk / memasukkan", l: "N5" },
+      { k: "出", h: "しゅつ / でる / だす", m: "keluar / mengeluarkan", l: "N5" },
+      { k: "立", h: "りつ / たつ", m: "berdiri", l: "N5" },
+      { k: "休", h: "きゅう / やすむ", m: "istirahat / libur", l: "N5" },
+      { k: "会", h: "かい / あう", m: "bertemu / pertemuan", l: "N5" },
+      { k: "買", h: "ばい / かう", m: "membeli", l: "N5" },
+      { k: "大", h: "だい / おおきい", m: "besar", l: "N5" },
+      { k: "小", h: "しょう / ちいさい", m: "kecil", l: "N5" },
+      { k: "中", h: "ちゅう / なか", m: "tengah / dalam", l: "N5" },
+      { k: "上", h: "じょう / うえ / あがる", m: "atas / naik", l: "N5" },
+      { k: "下", h: "か / した / さがる", m: "bawah / turun", l: "N5" },
+      { k: "右", h: "う / みぎ", m: "kanan", l: "N5" },
+      { k: "左", h: "さ / ひだり", m: "kiri", l: "N5" },
+      { k: "外", h: "がい / そと", m: "luar", l: "N5" },
+      { k: "間", h: "かん / あいだ", m: "antara / jarak / waktu", l: "N5" },
+      { k: "北", h: "ほく / きた", m: "utara", l: "N5" },
+      { k: "南", h: "なん / みなみ", m: "selatan", l: "N5" },
+      { k: "東", h: "とう / ひがし", m: "timur", l: "N5" },
+      { k: "西", h: "せい / にし", m: "barat", l: "N5" },
+      { k: "長", h: "ちょう / ながい", m: "panjang / kepala", l: "N5" },
+      { k: "高", h: "こう / たかい", m: "tinggi / mahal", l: "N5" },
+      { k: "安", h: "あん / やすい", m: "murah / aman / tenang", l: "N5" },
+      { k: "新", h: "しん / あたらしい", m: "baru", l: "N5" },
+      { k: "古", h: "こ / ふるい", m: "lama / tua", l: "N5" },
+      { k: "多", h: "た / おおい", m: "banyak", l: "N5" },
+      { k: "少", h: "しょう / すくない / すこし", m: "sedikit", l: "N5" },
+      { k: "白", h: "はく / しろい", m: "putih", l: "N5" },
+      { k: "学", h: "がく / まなぶ", m: "belajar / ilmu", l: "N5" },
+      { k: "校", h: "こう", m: "sekolah", l: "N5" },
+      { k: "生", h: "せい / いきる / うまれる", m: "hidup / lahir / murid", l: "N5" },
+      { k: "本", h: "ほん / もと", m: "buku / asal", l: "N5" },
+      { k: "語", h: "ご / かたる", m: "bahasa / kata", l: "N5" },
+      { k: "電", h: "でん", m: "listrik", l: "N5" },
+      { k: "車", h: "しゃ / くるま", m: "mobil / kendaraan", l: "N5" },
+      { k: "駅", h: "えき", m: "stasiun", l: "N5" },
+      { k: "道", h: "どう / みち", m: "jalan / cara", l: "N5" },
+      { k: "国", h: "こく / くに", m: "negara", l: "N5" },
+      { k: "社", h: "しゃ / やしろ", m: "perusahaan / kuil", l: "N5" },
+      { k: "店", h: "てん / みせ", m: "toko", l: "N5" },
+      { k: "山", h: "さん / やま", m: "gunung", l: "N5" },
+      { k: "川", h: "せん / かわ", m: "sungai", l: "N5" },
+      { k: "雨", h: "う / あめ", m: "hujan", l: "N5" },
+      { k: "空", h: "くう / そら", m: "langit / kosong", l: "N5" },
+      { k: "天", h: "てん / あま", m: "langit / surga", l: "N5" },
+      { k: "気", h: "き", m: "udara / perasaan / semangat", l: "N5" },
+      { k: "花", h: "か / はな", m: "bunga", l: "N5" },
+      { k: "魚", h: "ぎょ / さかな", m: "ikan", l: "N5" },
+
+      // ===================== JLPT N4 (166 Kanji) =====================
+      { k: "会", h: "かい / あう", m: "bertemu / perkumpulan", l: "N4" },
+      { k: "同", h: "どう / おなじ", m: "sama", l: "N4" },
+      { k: "事", h: "じ / こと", m: "hal / peristiwa", l: "N4" },
+      { k: "自", h: "じ / みずから", m: "diri sendiri", l: "N4" },
+      { k: "発", h: "はつ / ほつ", m: "berangkat / memancarkan", l: "N4" },
+      { k: "者", h: "しゃ / もの", m: "orang (profesi/pelaku)", l: "N4" },
+      { k: "地", h: "ち / じ", m: "tanah / bumi", l: "N4" },
+      { k: "業", h: "ぎょう / わざ", m: "pekerjaan / industri / usaha", l: "N4" },
+      { k: "方", h: "ほう / かた", m: "arah / cara / orang (sopan)", l: "N4" },
+      { k: "場", h: "じょう / ば", m: "tempat / lokasi", l: "N4" },
+      { k: "員", h: "いん", m: "anggota / pegawai", l: "N4" },
+      { k: "開", h: "かい / あく / あける", m: "buka / membuka", l: "N4" },
+      { k: "閉", h: "へい / しまる / しめる", m: "tutup / menutup", l: "N4" },
+      { k: "問", h: "もん / とう", m: "pertanyaan / bertanya", l: "N4" },
+      { k: "題", h: "だい", m: "topik / soal / judul", l: "N4" },
+      { k: "答", h: "とう / こたえる", m: "jawaban / menjawab", l: "N4" },
+      { k: "代", h: "だい / かわり", m: "menggantikan / era / biaya", l: "N4" },
+      { k: "動", h: "どう / うごく", m: "bergerak / menggerakkan", l: "N4" },
+      { k: "京", h: "きょう / けい", m: "ibu kota", l: "N4" },
+      { k: "都", h: "と / つ / みやこ", m: "ibu kota / metropolitan", l: "N4" },
+      { k: "通", h: "つう / とおる / かよう", m: "melewati / pulang-pergi", l: "N4" },
+      { k: "理", h: "り", m: "alasan / logika", l: "N4" },
+      { k: "体", h: "たい / からだ", m: "tubuh / badan", l: "N4" },
+      { k: "田", h: "でん / た", m: "sawah", l: "N4" },
+      { k: "主", h: "しゅ / ぬし / おも", m: "utama / tuan / pemilik", l: "N4" },
+      { k: "意", h: "い", m: "maksud / pikiran / arti", l: "N4" },
+      { k: "不", h: "ふ / ぶ", m: "tidak / bukan", l: "N4" },
+      { k: "作", h: "さく / つくる", m: "membuat", l: "N4" },
+      { k: "用", h: "よう / もちいる", m: "menggunakan / urusan", l: "N4" },
+      { k: "度", h: "ど / たび", m: "derajat / kali", l: "N4" },
+      { k: "強", h: "きょう / つよい", m: "kuat", l: "N4" },
+      { k: "公", h: "こう / おおやけ", m: "umum / publik", l: "N4" },
+      { k: "持", h: "じ / もつ", m: "membawa / memiliki", l: "N4" },
+      { k: "野", h: "や / の", m: "ladang / padang", l: "N4" },
+      { k: "以", h: "い", m: "dengan / sejak / mulai dari", l: "N4" },
+      { k: "思", h: "し / おもう", m: "berpikir / merasa", l: "N4" },
+      { k: "家", h: "か / いえ / うち", m: "rumah / keluarga", l: "N4" },
+      { k: "世", h: "せい / せ / よ", m: "dunia / generasi", l: "N4" },
+      { k: "正", h: "せい / ただしい", m: "benar / tepat", l: "N4" },
+      { k: "安", h: "あん / やすい", m: "aman / tenang / murah", l: "N4" },
+      { k: "院", h: "いん", m: "lembaga / rumah sakit", l: "N4" },
+      { k: "心", h: "しん / こころ", m: "hati / perasaan", l: "N4" },
+      { k: "界", h: "かい", m: "dunia / batas", l: "N4" },
+      { k: "教", h: "きょう / おしえる", m: "mengajar / memberitahu", l: "N4" },
+      { k: "文", h: "ぶん / もん", m: "kalimat / sastra / huruf", l: "N4" },
+      { k: "元", h: "げん / がん / もと", m: "asal / sehat / sumber", l: "N4" },
+      { k: "重", h: "じゅう / おもい / かさなる", m: "berat / menumpuk", l: "N4" },
+      { k: "近", h: "きん / ちかい", m: "dekat", l: "N4" },
+      { k: "考", h: "こう / かんがえる", m: "memikirkan / mempertimbangkan", l: "N4" },
+      { k: "画", h: "が / かく", m: "gambar / rencana", l: "N4" },
+      { k: "海", h: "かい / うみ", m: "laut", l: "N4" },
+      { k: "売", h: "ばい / うる", m: "menjual", l: "N4" },
+      { k: "知", h: "ち / しる", m: "mengetahui / tahu", l: "N4" },
+      { k: "集", h: "しゅう / あつまる / あつめる", m: "berkumpul / mengumpulkan", l: "N4" },
+      { k: "別", h: "べつ / わかれる", m: "terpisah / berbeda / lain", l: "N4" },
+      { k: "物", h: "ぶつ / もの", m: "benda / barang", l: "N4" },
+      { k: "使", h: "し / つかう", m: "menggunakan / memakai", l: "N4" },
+      { k: "品", h: "ひん / しな", m: "barang / kualitas", l: "N4" },
+      { k: "計", h: "けい / はかる", m: "mengukur / rencana / hitung", l: "N4" },
+      { k: "死", h: "し / しぬ", m: "mati / meninggal", l: "N4" },
+      { k: "特", h: "とく", m: "khusus / istimewa", l: "N4" },
+      { k: "私", h: "し / わたし", m: "saya / pribadi", l: "N4" },
+      { k: "始", h: "し / はじめる / はじまる", m: "mulai / memulai", l: "N4" },
+      { k: "朝", h: "ちょう / あさ", m: "pagi", l: "N4" },
+      { k: "運", h: "うん / はこぶ", m: "membawa / mengangkut / nasib", l: "N4" },
+      { k: "終", h: "しゅう / おわる / おえる", m: "selesai / berakhir", l: "N4" },
+      { k: "台", h: "だい / たい", m: "panggung / satuan mesin", l: "N4" },
+      { k: "広", h: "こう / ひろい", m: "luas / lebar", l: "N4" },
+      { k: "住", h: "じゅう / すむ", m: "tinggal", l: "N4" },
+      { k: "無", h: "む / ぶ / ない", m: "tidak ada / tanpa", l: "N4" },
+      { k: "真", h: "しん / ま", m: "benar / sejati / tengah", l: "N4" },
+      { k: "有", h: "ゆう / ある", m: "ada / memiliki", l: "N4" },
+      { k: "利", h: "り / きく", m: "manfaat / keuntungan", l: "N4" },
+      { k: "建", h: "けん / たてる", m: "membangun", l: "N4" },
+      { k: "少", h: "しょう / すくない", m: "sedikit", l: "N4" },
+      { k: "切", h: "せつ / きる", m: "memotong / penting", l: "N4" },
+      { k: "転", h: "てん / ころがる", m: "berputar / jatuh / pindah", l: "N4" },
+      { k: "音", h: "おん / おと / ね", m: "suara / bunyi", l: "N4" },
+      { k: "楽", h: "がく / らく / たのしい", m: "menyenangkan / musik / nyaman", l: "N4" },
+      { k: "風", h: "ふう / かぜ", m: "angin / gaya", l: "N4" },
+      { k: "力", h: "りょく / ちから", m: "tenaga / kekuatan", l: "N4" },
+      { k: "走", h: "そう / はしる", m: "berlari", l: "N4" },
+      { k: "急", h: "きゅう / いそぐ", m: "terburu-buru / mendadak", l: "N4" },
+      { k: "止", h: "し / とまる / とめる", m: "berhenti / menghentikan", l: "N4" },
+      { k: "送", h: "そう / おくる", m: "mengirim / mengantar", l: "N4" },
+      { k: "親", h: "しん / おや / したしい", m: "orang tua / akrab", l: "N4" },
+      { k: "説", h: "せつ / とく", m: "menjelaskan / teori", l: "N4" },
+      { k: "明", h: "めい / あかるい", m: "terang / jelas", l: "N4" },
+      { k: "暗", h: "あん / くらい", m: "gelap", l: "N4" },
+      { k: "短", h: "たん / みじかい", m: "pendek", l: "N4" },
+      { k: "早", h: "そう / はやい", m: "cepat / pagi-pagi", l: "N4" },
+      { k: "遅", h: "ち / おそい", m: "lambat / terlambat", l: "N4" },
+      { k: "広", h: "こう / ひろい", m: "luas", l: "N4" },
+      { k: "低", h: "てい / ひくい", m: "rendah", l: "N4" },
+      { k: "悪", h: "あく / わるい", m: "buruk / jahat", l: "N4" },
+      { k: "良", h: "りょう / よい / いい", m: "baik / bagus", l: "N4" },
+      { k: "太", h: "たい / ふとい", m: "tebal / gemuk", l: "N4" },
+      { k: "細", h: "さい / ほそい / こまかい", m: "tipis / kurus / rinci", l: "N4" },
+      { k: "遠", h: "えん / とおい", m: "jauh", l: "N4" },
+      { k: "弱", h: "じゃく / よわい", m: "lemah", l: "N4" },
+      { k: "黒", h: "こく / くろい", m: "hitam", l: "N4" },
+      { k: "赤", h: "せき / あかい", m: "merah", l: "N4" },
+      { k: "青", h: "せい / あおい", m: "biru / hijau muda", l: "N4" },
+      { k: "茶", h: "ちゃ / さ", m: "teh / warna cokelat", l: "N4" },
+      { k: "色", h: "しょく / いろ", m: "warna", l: "N4" },
+      { k: "肉", h: "にく", m: "daging", l: "N4" },
+      { k: "鳥", h: "ちょう / とり", m: "burung", l: "N4" },
+      { k: "犬", h: "けん / いぬ", m: "anjing", l: "N4" },
+      { k: "牛", h: "ぎゅう / うし", m: "sapi", l: "N4" },
+      { k: "森", h: "しん / もり", m: "hutan lebat", l: "N4" },
+      { k: "林", h: "りん / はやし", m: "hutan kecil / kebun pohon", l: "N4" },
+      { k: "池", h: "ち / いけ", m: "kolam", l: "N4" },
+      { k: "雪", h: "せつ / ゆき", m: "salju", l: "N4" },
+      { k: "春", h: "しゅん / はる", m: "musim semi", l: "N4" },
+      { k: "夏", h: "か / なつ", m: "musim panas", l: "N4" },
+      { k: "秋", h: "しゅう / あき", m: "musim gugur", l: "N4" },
+      { k: "冬", h: "とう / ふゆ", m: "musim dingin", l: "N4" },
+      { k: "昼", h: "ちゅう / ひる", m: "siang hari", l: "N4" },
+      { k: "夕", h: "せき / ゆう", m: "sore hari", l: "N4" },
+      { k: "夜", h: "や / よる", m: "malam hari", l: "N4" },
+      { k: "週", h: "しゅう", m: "minggu (pekan)", l: "N4" },
+      { k: "曜", h: "よう", m: "hari dalam seminggu", l: "N4" },
+      { k: "去", h: "きょ / さる", m: "lalu / pergi meninggalkan", l: "N4" },
+      { k: "回", h: "かい / まわる", m: "kali / berputar", l: "N4" },
+      { k: "度", h: "ど / たび", m: "derajat / kali", l: "N4" },
+      { k: "番", h: "ばん", m: "nomor / giliran", l: "N4" },
+      { k: "旅", h: "りょ / たび", m: "perjalanan / wisata", l: "N4" },
+      { k: "乗", h: "じょう / のる", m: "naik (kendaraan)", l: "N4" },
+      { k: "降", h: "こう / おりる / ふる", m: "turun (kendaraan/hujan)", l: "N4" },
+      { k: "着", h: "ちゃく / きる / つく", m: "memakai / tiba", l: "N4" },
+      { k: "起", h: "き / おきる", m: "bangun / terjadi", l: "N4" },
+      { k: "寝", h: "しん / ねる", m: "tidur", l: "N4" },
+      { k: "働", h: "どう / はたらく", m: "bekerja", l: "N4" },
+      { k: "借", h: "しゃく / かりる", m: "meminjam", l: "N4" },
+      { k: "貸", h: "たい / かす", m: "meminjamkan", l: "N4" },
+      { k: "洗", h: "せん / あらう", m: "mencuci", l: "N4" },
+      { k: "待", h: "たい / まつ", m: "menunggu", l: "N4" },
+      { k: "歩", h: "ほ / あるく", m: "berjalan kaki", l: "N4" },
+      { k: "習", h: "しゅう / ならう", m: "belajar / berlatih", l: "N4" },
+      { k: "勉", h: "べん", m: "berusaha / giat", l: "N4" },
+      { k: "練", h: "れん / ねる", m: "melatih", l: "N4" },
+      { k: "漢", h: "かん", m: "Tiongkok / huruf kanji", l: "N4" },
+      { k: "字", h: "じ", m: "huruf / karakter", l: "N4" },
+      { k: "英", h: "えい", m: "Inggris / unggul", l: "N4" },
+      { k: "料", h: "りょう", m: "biaya / bahan", l: "N4" },
+      { k: "医", h: "い", m: "dokter / medis", l: "N4" },
+      { k: "薬", h: "やく / くすり", m: "obat", l: "N4" },
+      { k: "病", h: "びょう / やむ", m: "sakit / penyakit", l: "N4" },
+      { k: "室", h: "しつ", m: "ruangan", l: "N4" },
+      { k: "堂", h: "どう", m: "aula / gedung", l: "N4" },
+      { k: "図", h: "ず / と", m: "peta / gambar / diagram", l: "N4" },
+      { k: "館", h: "かん", m: "gedung / balai", l: "N4" },
+      { k: "銀", h: "ぎん", m: "perak / bank", l: "N4" },
+      { k: "市", h: "し / いち", m: "kota / pasar", l: "N4" },
+      { k: "町", h: "ちょう / まち", m: "kota kecil / kelurahan", l: "N4" },
+      { k: "村", h: "そん / むら", m: "desa", l: "N4" },
+      { k: "県", h: "けん", m: "prefektur / provinsi", l: "N4" },
+      { k: "洋", h: "よう", m: "barat / samudra", l: "N4" },
+      { k: "服", h: "ふく", m: "pakaian / baju", l: "N4" },
+      { k: "紙", h: "し / かみ", m: "kertas", l: "N4" },
+      { k: "歌", h: "か / うた / うたう", m: "lagu / menyanyi", l: "N4" },
+      { k: "映", h: "えい / うつる", m: "memantul / film", l: "N4" },
+      { k: "写", h: "しゃ / うつす", m: "menyalin / memotret", l: "N4" },
+      { k: "真", h: "しん / ま", m: "foto / kebenaran", l: "N4" },
+      { k: "試", h: "し / ためす", m: "mencoba / ujian", l: "N4" },
+      { k: "験", h: "けん", m: "ujian / percobaan", l: "N4" },
+      { k: "宿", h: "しゅく / やど", m: "penginapan / tugas rumah", l: "N4" },
+      { k: "兄", h: "けい / あに", m: "kakak laki-laki", l: "N4" },
+      { k: "弟", h: "てい / おとうと", m: "adik laki-laki", l: "N4" },
+      { k: "姉", h: "し / あね", m: "kakak perempuan", l: "N4" },
+      { k: "妹", h: "まい / いもうと", m: "adik perempuan", l: "N4" },
+      { k: "族", h: "ぞく", m: "keluarga / suku", l: "N4" },
+      { k: "婚", h: "こん", m: "menikah", l: "N4" }
+    ];
+
+    // Buat ID unik untuk setiap entri kanji
+    const DATABASE = KANJI_DATA.map((item, idx) => ({
+      ...item,
+      id: `${item.l}_${idx}_${item.k}`
+    }));
+
+    const COOLDOWN_STEPS = 50;
+    const STORAGE_KEY = 'minna_kanji_flashcard_state_v1';
+
+    // State Aplikasi
+    let state = {
+      levelFilter: 'ALL',   // 'ALL' | 'N5' | 'N4'
+      isRandom: true,       // true = Acak, false = Urut
+      stepCount: 0,         // Counter total kanji yang ditampilkan
+      cooldowns: {},        // { [id]: stepSaatBolehMunculLagi }
+      history: [],          // Daftar id yang sudah ditampilkan
+      historyIndex: -1,     // Posisi saat ini di history
+      seqCursor: 0          // Cursor untuk mode urut
+    };
+
+    // Elemen DOM
+    const flashcardEl = document.getElementById('flashcard');
+    const kanjiDisplay = document.getElementById('kanji-display');
+    const hiraganaDisplay = document.getElementById('hiragana-display');
+    const meaningDisplay = document.getElementById('meaning-display');
+    const badgeFront = document.getElementById('badge-front');
+    const badgeBack = document.getElementById('badge-back');
+
+    const statStep = document.getElementById('stat-step');
+    const statCooldown = document.getElementById('stat-cooldown');
+    const statReady = document.getElementById('stat-ready');
+    const totalDbCount = document.getElementById('total-db-count');
+
+    const btnPrev = document.getElementById('btn-prev');
+    const btnOk = document.getElementById('btn-ok');
+    const btnNext = document.getElementById('btn-next');
+    const btnOrder = document.getElementById('btn-order');
+    const orderLabel = document.getElementById('order-label');
+    const btnReset = document.getElementById('btn-reset');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove('hidden', 'toast-anim');
+      // Trigger reflow agar animasi bisa diputar ulang
+      void toastEl.offsetWidth;
+      toastEl.classList.add('toast-anim');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+      }, 2200);
+    }
+
+    // Simpan & muat state dari localStorage
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          levelFilter: state.levelFilter,
+          isRandom: state.isRandom,
+          stepCount: state.stepCount,
+          cooldowns: state.cooldowns
+        }));
+      } catch (e) {
+        // Abaikan jika localStorage diblokir
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.levelFilter) state.levelFilter = parsed.levelFilter;
+        if (typeof parsed.isRandom === 'boolean') state.isRandom = parsed.isRandom;
+        if (typeof parsed.stepCount === 'number') state.stepCount = parsed.stepCount;
+        if (parsed.cooldowns && typeof parsed.cooldowns === 'object') {
+          state.cooldowns = parsed.cooldowns;
+        }
+      } catch (e) {
+        // Abaikan error parsing
+      }
+    }
+
+    // Bersihkan cooldown yang sudah kedaluwarsa
+    function pruneExpiredCooldowns() {
+      for (const id of Object.keys(state.cooldowns)) {
+        if (state.cooldowns[id] <= state.stepCount) {
+          delete state.cooldowns[id];
+        }
+      }
+    }
+
+    function getFilteredPool() {
+      if (state.levelFilter === 'ALL') return DATABASE;
+      return DATABASE.filter(item => item.l === state.levelFilter);
+    }
+
+    function getEligiblePool() {
+      pruneExpiredCooldowns();
+      const pool = getFilteredPool();
+      return pool.filter(item => !(item.id in state.cooldowns));
+    }
+
+    function findById(id) {
+      return DATABASE.find(item => item.id === id) || DATABASE[0];
+    }
+
+    function applyBadgeStyle(el, level) {
+      el.textContent = level;
+      if (level === 'N5') {
+        el.className = 'absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-extrabold tracking-wide shadow-sm bg-pastelBlue-100 text-pastelBlue-600 border border-pastelBlue-200';
+      } else {
+        el.className = 'absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-extrabold tracking-wide shadow-sm bg-pastelPink-100 text-pastelPink-600 border border-pastelPink-200';
+      }
+    }
+
+    function updateStatsUI() {
+      pruneExpiredCooldowns();
+      const pool = getFilteredPool();
+      const activeCooldownCount = pool.filter(item => item.id in state.cooldowns).length;
+      const readyCount = Math.max(0, pool.length - activeCooldownCount);
+
+      statStep.textContent = state.stepCount;
+      statCooldown.textContent = activeCooldownCount;
+      statReady.textContent = readyCount;
+      totalDbCount.textContent = DATABASE.length;
+
+      btnPrev.disabled = state.historyIndex <= 0;
+    }
+
+    function renderCard(item) {
+      if (!item) return;
+      // Pastikan kartu kembali ke sisi depan saat berganti kanji
+      flashcardEl.classList.remove('is-flipped');
+
+      kanjiDisplay.textContent = item.k;
+      hiraganaDisplay.textContent = item.h;
+      meaningDisplay.textContent = item.m;
+
+      applyBadgeStyle(badgeFront, item.l);
+      applyBadgeStyle(badgeBack, item.l);
+
+      updateStatsUI();
+    }
+
+    function pickNextItem(excludeId = null) {
+      let eligible = getEligiblePool();
+
+      // Jika semua kanji di filter saat ini sedang cooldown, pilih yang paling cepat selesai
+      if (eligible.length === 0) {
+        const pool = getFilteredPool();
+        const sorted = [...pool].sort((a, b) => (state.cooldowns[a.id] || 0) - (state.cooldowns[b.id] || 0));
+        showToast('Semua kanji sedang cooldown! Menampilkan yang paling awal selesai.');
+        return sorted[0];
+      }
+
+      if (eligible.length > 1 && excludeId) {
+        eligible = eligible.filter(item => item.id !== excludeId);
+      }
+
+      if (state.isRandom) {
+        const randomIndex = Math.floor(Math.random() * eligible.length);
+        return eligible[randomIndex];
+      } else {
+        const item = eligible[state.seqCursor % eligible.length];
+        state.seqCursor = (state.seqCursor + 1) % eligible.length;
+        return item;
+      }
+    }
+
+    function goNext(isFromOk = false) {
+      // Naikkan counter step setiap berpindah ke kanji baru
+      state.stepCount += 1;
+
+      if (!isFromOk && state.historyIndex < state.history.length - 1) {
+        // Jika pengguna sempat menekan Previous, maju lagi di history
+        state.historyIndex += 1;
+        const nextItem = findById(state.history[state.historyIndex]);
+        // Jika item tersebut kebetulan sudah di-OK dan masih cooldown, lompat ke kartu baru
+        if (nextItem.id in state.cooldowns && state.cooldowns[nextItem.id] > state.stepCount) {
+          const replacement = pickNextItem(nextItem.id);
+          state.history[state.historyIndex] = replacement.id;
+          renderCard(replacement);
+        } else {
+          renderCard(nextItem);
+        }
+      } else {
+        const currentId = state.history[state.historyIndex] || null;
+        const nextItem = pickNextItem(currentId);
+        // Potong history ke depan jika dari OK
+        if (isFromOk && state.historyIndex < state.history.length - 1) {
+          state.history = state.history.slice(0, state.historyIndex + 1);
+        }
+        state.history.push(nextItem.id);
+        state.historyIndex = state.history.length - 1;
+        renderCard(nextItem);
+      }
+
+      saveState();
+    }
+
+    function goPrevious() {
+      if (state.historyIndex <= 0) return;
+      state.historyIndex -= 1;
+      const prevItem = findById(state.history[state.historyIndex]);
+      renderCard(prevItem);
+    }
+
+    function markOk() {
+      const currentId = state.history[state.historyIndex];
+      if (!currentId) return;
+      const currentItem = findById(currentId);
+
+      // Set cooldown 50 kanji berikutnya
+      state.cooldowns[currentId] = state.stepCount + COOLDOWN_STEPS + 1;
+      showToast(`"${currentItem.k}" disimpan • Tidak muncul hingga 50 kanji lagi`);
+      goNext(true);
+    }
+
+    function setFilter(level) {
+      state.levelFilter = level;
+      state.history = [];
+      state.historyIndex = -1;
+      state.seqCursor = 0;
+
+      filterBtns.forEach(btn => {
+        if (btn.dataset.level === level) {
+          btn.className = 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all bg-white text-pastelBlue-600 shadow-sm';
+        } else {
+          btn.className = 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all text-slate-500 hover:text-slate-700';
+        }
+      });
+
+      const firstItem = pickNextItem();
+      state.history.push(firstItem.id);
+      state.historyIndex = 0;
+      renderCard(firstItem);
+      saveState();
+    }
+
+    function updateOrderUI() {
+      orderLabel.textContent = state.isRandom ? 'Acak' : 'Urut';
+    }
+
+    // Event Listeners
+    flashcardEl.addEventListener('click', () => {
+      flashcardEl.classList.toggle('is-flipped');
+    });
+
+    btnNext.addEventListener('click', () => goNext(false));
+    btnPrev.addEventListener('click', goPrevious);
+    btnOk.addEventListener('click', markOk);
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => setFilter(btn.dataset.level));
+    });
+
+    btnOrder.addEventListener('click', () => {
+      state.isRandom = !state.isRandom;
+      updateOrderUI();
+      saveState();
+      showToast(state.isRandom ? 'Mode urutan: Acak' : 'Mode urutan: Berurutan');
+    });
+
+    btnReset.addEventListener('click', () => {
+      state.cooldowns = {};
+      state.stepCount = 0;
+      saveState();
+      updateStatsUI();
+      showToast('Cooldown 50 kanji berhasil direset');
+    });
+
+    // Pintasan keyboard untuk kenyamanan belajar di desktop
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        flashcardEl.classList.toggle('is-flipped');
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        goNext(false);
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        goPrevious();
+      } else if (e.code === 'Enter') {
+        e.preventDefault();
+        markOk();
+      }
+    });
+
+    // Inisialisasi aplikasi saat halaman dimuat
+    window.addEventListener('load', () => {
+      loadState();
+      updateOrderUI();
+      setFilter(state.levelFilter);
+    });
+  </script>
+</body>
+</html>
